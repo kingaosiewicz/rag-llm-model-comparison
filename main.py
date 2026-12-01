@@ -26,7 +26,6 @@ CHAT_MODELS = [
     "gemma3:4b",
     "qwen3.5:4b",
     "llama3.2:3b",
-    "deepseek-r1:1.5b"
 ]
 
 print("Wybierz model:")
@@ -236,8 +235,6 @@ llm_options = {
 }
 
 if CHAT_MODEL == "qwen3.5:4b":
-    llm_options["reasoning"] = False
-elif CHAT_MODEL == "deepseek-r1:1.5b":
     llm_options["reasoning"] = False
 
 llm = ChatOllama(**llm_options)
