@@ -40,8 +40,6 @@ while True:
     MATERIALS_FOLDER = candidate.resolve()
     break
 
-MATERIALS_FOLDER = Path(raw_path).expanduser()
-
 COLLECTION_NAME = "materialy_studia_v1"
 EMBEDDING_MODEL = "bge-m3"
 CHAT_MODELS = [
@@ -207,10 +205,6 @@ def build_or_update_index(chunks, vector_store):
     unchanged_count = len(chunks) - len(documents_to_add)
     print(f"Fragmentów bez zmian: {unchanged_count}")
     print("Indeks jest gotowy.")
-
-
-if not MATERIALS_FOLDER.is_dir():
-    raise FileNotFoundError(f"Nie znaleziono folderu: {MATERIALS_FOLDER}")
 
 
 # Wczytanie i podział materiałów
