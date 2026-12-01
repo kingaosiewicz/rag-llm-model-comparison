@@ -91,7 +91,7 @@ def load_materials():
 
     print(f"Znaleziono plików PDF/TXT: {len(files)}")
 
-    documents = []
+    loaded_documents = []
     failed_files = []
 
     for number, path in enumerate(files, start=1):
@@ -105,12 +105,12 @@ def load_materials():
                 for page in loaded_pages:
                     if page.page_content and page.page_content.strip():
                         page.metadata["source"] = relative_path
-                        documents.append(page)
+                        loaded_documents.append(page)
             else:
                 text = read_txt(path).strip()
 
                 if text:
-                    documents.append(
+                    loaded_documents.append(
                         Document(
                             page_content=text,
                             metadata={
@@ -126,7 +126,7 @@ def load_materials():
             failed_files.append((relative_path, str(error)))
             print(f"  BŁĄD odczytu: {error}")
 
-    if not documents:
+    if not loaded_documents:
         raise ValueError("Nie udało się odczytać tekstu z żadnego pliku.")
 
     if failed_files:
@@ -134,7 +134,7 @@ def load_materials():
         for filename, error in failed_files:
             print(f"- {filename}: {error}")
 
-    return documents
+    return loaded_documents
 
 
 def make_stable_id(source: str, chunk_number: int) -> str:
