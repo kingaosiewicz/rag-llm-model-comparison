@@ -1,0 +1,7 @@
+langchain-community
+langchain-core
+langchain-ollama
+langchain-chroma
+langchain-text-splitters
+pypdf
+chromadb
