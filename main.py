@@ -1,8 +1,6 @@
 from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
-import csv
-from datetime import datetime
 
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
@@ -292,12 +290,6 @@ def format_sources(docs):
 
 answer_chain = prompt | llm | StrOutputParser()
 
-results = []
-
-export_path = Path(__file__).parent / (
-    f"wyniki_testu_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
-)
-
 print("\nMożesz zadawać pytania o wszystkie materiały.")
 print("Aby zakończyć, wpisz: koniec")
 
@@ -305,26 +297,6 @@ while True:
     question = input("\nPytanie: ").strip()
 
     if question.lower() in {"koniec", "exit", "q"}:
-        if results:
-            with export_path.open("w", newline="", encoding="utf-8-sig") as file:
-                writer = csv.DictWriter(
-                    file,
-                    fieldnames=[
-                        "model",
-                        "question",
-                        "answer",
-                        "generation_seconds",
-                        "sources",
-                    ],
-                    delimiter=";",
-                )
-                writer.writeheader()
-                writer.writerows(results)
-
-            print(f"Wyniki zapisano do pliku: {export_path}")
-        else:
-            print("Nie ma odpowiedzi do zapisania.")
-
         print("Koniec.")
         break
 
@@ -351,29 +323,14 @@ while True:
         )
 
         generation_start = perf_counter()
-        answer_parts = []
 
-        for token in answer_chain.stream(
-            {
-                "context": format_docs(relevant_docs),
-                "question": question,
-            }
-        ):
-            answer_parts.append(token)
+        for token in answer_chain.stream({
+            "context": format_docs(relevant_docs),
+            "question": question,
+        }):
             print(token, end="", flush=True)
 
-        answer = "".join(answer_parts)
         generation_duration = perf_counter() - generation_start
-
-        results.append(
-            {
-                "model": CHAT_MODEL,
-                "question": question,
-                "answer": answer,
-                "generation_seconds": round(generation_duration, 1),
-                "sources": format_sources(relevant_docs),
-            }
-        )
 
         print(f"\n\nGenerowanie trwało {generation_duration:.1f} s.")
         print("\nŹródła:")
