@@ -10,14 +10,37 @@ from langchain_ollama import ChatOllama, OllamaEmbeddings
 from langchain_chroma import Chroma
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+PROJECT_FOLDER = Path(__file__).resolve().parent
+CHROMA_PATH = PROJECT_FOLDER / "chroma_materialy"
 
-# Folder główny z materiałami — skrypt przeszukuje również wszystkie podfoldery.
-MATERIALS_FOLDER = Path(
-    r"C:\Users\conta\Pictures\studia\Data Science\RAG\Materiały"
-)
+while True:
+    raw_path = input(
+        "Podaj ścieżkę do folderu z materiałami: "
+    ).strip().strip('"')
 
-# Baza jest poza folderem Materiały, więc nie zostanie uznana za dokument.
-CHROMA_PATH = r"C:\Users\conta\Pictures\studia\Data Science\RAG\chroma_materialy"
+    if not raw_path:
+        print("Nie podano ścieżki. Spróbuj ponownie.")
+        continue
+
+    candidate = Path(raw_path).expanduser()
+
+    if not candidate.is_dir():
+        print(f"Nie znaleziono folderu: {candidate}. Spróbuj ponownie.")
+        continue
+
+    has_materials = any(
+        path.is_file() and path.suffix.lower() in {".pdf", ".txt"}
+        for path in candidate.rglob("*")
+    )
+
+    if not has_materials:
+        print("W tym folderze ani jego podfolderach nie ma plików PDF/TXT. Spróbuj ponownie.")
+        continue
+
+    MATERIALS_FOLDER = candidate.resolve()
+    break
+
+MATERIALS_FOLDER = Path(raw_path).expanduser()
 
 COLLECTION_NAME = "materialy_studia_v1"
 EMBEDDING_MODEL = "bge-m3"
@@ -214,7 +237,7 @@ embeddings = OllamaEmbeddings(model=EMBEDDING_MODEL)
 vector_store = Chroma(
     collection_name=COLLECTION_NAME,
     embedding_function=embeddings,
-    persist_directory=CHROMA_PATH,
+    persist_directory=str(CHROMA_PATH),
 )
 
 build_or_update_index(chunks, vector_store)
@@ -235,6 +258,7 @@ llm_options = {
 }
 
 if CHAT_MODEL == "qwen3.5:4b":
+    # Wyłącza tryb reasoning, który w tej konfiguracji nie zwracał widocznej odpowiedzi.
     llm_options["reasoning"] = False
 
 llm = ChatOllama(**llm_options)
